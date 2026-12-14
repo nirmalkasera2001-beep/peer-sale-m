@@ -6,45 +6,30 @@ function openDetailsModal(id) {
   state.activeProductId = id;
 
   // ===============================
-  // VIEW COUNTER
-  // ===============================
-  const currentUser = firebase.auth().currentUser;
+// VIEW COUNTER
+// ===============================
 
-  if (currentUser && currentUser.uid !== item.ownerUID) {
+const viewedKey = "viewed_" + id;
 
-    const viewerRef =
-      db.ref("listings/" + id + "/viewers/" + currentUser.uid);
+if (!localStorage.getItem(viewedKey)) {
 
-    viewerRef.once("value").then(snapshot => {
+  db.ref("listings/" + id + "/views")
+    .transaction(v => (v || 0) + 1)
+    .then(result => {
 
-      if (!snapshot.exists()) {
+      localStorage.setItem(viewedKey, "true");
 
-        Promise.all([
-          viewerRef.set(true),
-          db.ref("listings/" + id + "/views")
-            .transaction(v => (v || 0) + 1)
-        ]).then(results => {
-
-          document.getElementById("detail-views-tag").innerText =
-            `👁 ${results[1].snapshot.val()} Views`;
-
-        });
-
-      } else {
-
-        document.getElementById("detail-views-tag").innerText =
-          `👁 ${item.views || 0} Views`;
-
-      }
+      document.getElementById("detail-views-tag").innerText =
+        `👁 ${result.snapshot.val()} Views`;
 
     });
 
-  } else {
+} else {
 
-    document.getElementById("detail-views-tag").innerText =
-      `👁 ${item.views || 0} Views`;
+  document.getElementById("detail-views-tag").innerText =
+    `👁 ${item.views || 0} Views`;
 
-  }
+}
 
   // ===============================
   // IMAGE

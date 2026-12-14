@@ -1,7 +1,7 @@
 /* ==========================================
    HOSTEL STUFF - CENTRAL LOGIC ENGINE
    ========================================== */
-console.log("--CRAZY--");
+console.log("WELCOME TO THIS AMAZING PLATFORM FOR STUDENTS");
 const ADMIN_EMAIL = "nirmalkasera2001@gmail.com";
 const STORAGE_KEY = 'hostel_stuff_listings';
 const FAVORITES_KEY = 'hostel_stuff_favorites';
@@ -222,23 +222,51 @@ function checkAutoExpiries() {
 
   const now = Date.now();
 
+  if (!currentUser) {
+    console.log("Auto-expiry skipped: user is not authenticated.");
+    return;
+  }
+
+  const isAdmin =
+    currentUser.email === "nirmalkasera2001@gmail.com";
+
   state.listings
-    .filter(item => item.expiresAt && item.expiresAt <= now)
+    .filter(item =>
+      item.expiresAt &&
+      item.expiresAt <= now
+    )
     .forEach(item => {
 
-      Promise.all([
-        db.ref("listings/" + item.id).remove(),
-        db.ref("reports/" + item.id).remove()
-      ])
+      const isOwner =
+        item.ownerUID === currentUser.uid;
+
+      if (!isAdmin && !isOwner) {
+        return;
+      }
+
+      db.ref("listings/" + item.id)
+        .remove()
         .then(() => {
-          console.log("Expired listing removed:", item.title);
+
+          console.log(
+            "Expired listing removed:",
+            item.title
+          );
+
+          return db.ref("reports/" + item.id).remove();
+
         })
-        .catch(err => {
-          console.error(err);
+        .catch(error => {
+
+          console.error(
+            "Failed to remove expired listing:",
+            item.id,
+            error
+          );
+
         });
 
     });
-
 }
 
 // ==========================================

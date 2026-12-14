@@ -621,13 +621,15 @@ body {
   flex-direction: column;
   height: 100%;
   position: relative;
-  transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  /* Important: don't move the card itself */
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
 
 .product-card:hover {
-  transform: translateY(-6px);
   border-color: var(--primary-accent);
   box-shadow: 0 12px 30px hsla(230, 100%, 65%, 0.12);
 }
@@ -647,11 +649,14 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+
+  /* Keep the image stable */
+  transition: none;
+  transform: none;
 }
 
 .product-card:hover .product-image-wrapper img {
-  transform: scale(1.05);
+  transform: none;
 }
 
 .card-badges {
